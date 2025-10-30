@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BookCycle - Affordable Used Textbooks</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Header & Navigation -->
+    <header>
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-book-open"></i>
+                <span>BookCycle</span>
+            </div>
+            
+            <button class="mobile-menu-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#books">Textbooks</a></li>
+                <li><a href="#categories">Categories</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><a href="#about">About Us</a></li>
+            </ul>
+            
+<div class="nav-buttons">
+    <!-- Show user info and logout button when logged in -->
+{% if session.get('user_id') %}
+    <span class="user-welcome">Welcome, {{ session.first_name }}</span>>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Dashboard</a>
+    <a href="{{ url_for('cart') }}" class="cart-icon" id="cart-button">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="cart-count">0</span>
+    </a>
+    <a href="{{ url_for('logout') }}" class="btn btn-outline">Log Out</a>
+    {% else %}
+    <!-- Show login/signup if not logged in (though they shouldn't see index.html if not logged in) -->
+    <a href="{{ url_for('login') }}" class="btn btn-outline">Log In</a>
+    <a href="{{ url_for('register') }}" class="btn btn-primary">Sign Up</a>
+    {% endif %}
+</div>
+        </div>
+    </header>
+
+    <!-- Shopping Cart Sidebar -->
+    <div class="cart-sidebar" id="cart-sidebar">
+        <div class="cart-header">
+            <h3>Your Cart</h3>
+            <button class="close-cart" id="close-cart">&times;</button>
+        </div>
+        <div class="cart-items" id="cart-items">
+            <!-- Cart items will be added here dynamically -->
+            <p class="empty-cart-message">Your cart is empty</p>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                Total: <span id="cart-total">$0.00</span>
+            </div>
+            <button class="btn btn-primary checkout-btn">Checkout</button>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="floating-books">
+            <div class="floating-book" style="top: 20%; left: 5%;"><i class="fas fa-book"></i></div>
+            <div class="floating-book" style="top: 60%; left: 10%;"><i class="fas fa-book"></i></div>
+            <div class="floating-book" style="top: 40%; right: 15%;"><i class="fas fa-book"></i></div>
+            <div class="floating-book" style="top: 70%; right: 5%;"><i class="fas fa-book"></i></div>
+        </div>
+        
+        <div class="hero-content">
+            <h1>Save Big on College Textbooks</h1>
+            <p>Buy and sell used textbooks at up to 80% off retail prices. Affordable education for every student.</p>
+            
+            <div class="hero-buttons">
+                <a href="#books" class="btn btn-primary">Shop Textbooks</a>
+                <a href="{{ url_for('sell') }}" class="btn btn-outline">Sell Your Books</a>
+            </div>
+            
+            <div class="hero-image">
+                <div class="hero-image-placeholder">
+                    <i class="fas fa-book-open"></i>
+                    BookCycle Marketplace
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Moving Text Banner -->
+    <div class="moving-text">
+        <div class="moving-text-content">
+            <strong>Special Student Discount:</strong> Get an extra 10% off with your .edu email address • Free shipping on orders over $50 • 
+            <strong>Special Student Discount:</strong> Get an extra 10% off with your .edu email address • Free shipping on orders over $50 •
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <section class="features">
+        <h2 class="section-title">Why Choose BookCycle?</h2>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <h3>Save Money</h3>
+                <p>Get the textbooks you need at a fraction of the cost. Students save an average of $200 per semester.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-truck"></i>
+                </div>
+                <h3>Fast Shipping</h3>
+                <p>Receive your books within 2-3 business days. Free shipping on orders over $50.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-recycle"></i>
+                </div>
+                <h3>Eco-Friendly</h3>
+                <p>Reduce paper waste by giving textbooks a second life. Help make education more sustainable.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Quality Guaranteed</h3>
+                <p>All books are carefully inspected and rated for condition. 30-day return policy.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="categories" id="categories">
+        <h2 class="section-title">Browse by Category</h2>
+        
+        <div class="categories-container">
+            <div class="categories-grid">
+                <div class="category-card" data-category="computer-science">
+                    <div class="category-icon">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                    <h3>Computer Science</h3>
+                    <p>Programming, Algorithms, Data Structures</p>
+                    <span class="book-count">128 books</span>
+                </div>
+                
+                <div class="category-card" data-category="mathematics">
+                    <div class="category-icon">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <h3>Mathematics</h3>
+                    <p>Calculus, Algebra, Statistics</p>
+                    <span class="book-count">95 books</span>
+                </div>
+                
+                <div class="category-card" data-category="science">
+                    <div class="category-icon">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <h3>Science</h3>
+                    <p>Biology, Chemistry, Physics</p>
+                    <span class="book-count">142 books</span>
+                </div>
+                
+                <div class="category-card" data-category="business">
+                    <div class="category-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Business</h3>
+                    <p>Economics, Marketing, Finance</p>
+                    <span class="book-count">87 books</span>
+                </div>
+                
+                <div class="category-card" data-category="engineering">
+                    <div class="category-icon">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <h3>Engineering</h3>
+                    <p>Mechanical, Electrical, Civil</p>
+                    <span class="book-count">113 books</span>
+                </div>
+                
+                <div class="category-card" data-category="humanities">
+                    <div class="category-icon">
+                        <i class="fas fa-book-reader"></i>
+                    </div>
+                    <h3>Humanities</h3>
+                    <p>History, Literature, Philosophy</p>
+                    <span class="book-count">76 books</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Books Section -->
+    <section class="books" id="books">
+        <h2 class="section-title">Popular Textbooks</h2>
+        
+        <div class="books-container">
+            <div class="books-grid">
+                <div class="book-card">
+                    <div class="book-image">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="book-details">
+                        <h3>Introduction to Algorithms</h3>
+                        <p>Computer Science</p>
+                        <p class="book-condition">Good Condition</p>
+                        <p class="book-price">$24.99 <span class="original-price">$89.99</span></p>
+                        <a href="#" class="btn btn-primary add-to-cart" data-id="1" data-title="Introduction to Algorithms" data-price="24.99">Add to Cart</a>
+                    </div>
+                </div>
+                
+                <div class="book-card">
+                    <div class="book-image">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="book-details">
+                        <h3>Organic Chemistry</h3>
+                        <p>Chemistry</p>
+                        <p class="book-condition">Like New</p>
+                        <p class="book-price">$32.99 <span class="original-price">$120.99</span></p>
+                        <a href="#" class="btn btn-primary add-to-cart" data-id="2" data-title="Organic Chemistry" data-price="32.99">Add to Cart</a>
+                    </div>
+                </div>
+                
+                <div class="book-card">
+                    <div class="book-image">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="book-details">
+                        <h3>Principles of Economics</h3>
+                        <p>Economics</p>
+                        <p class="book-condition">Fair Condition</p>
+                        <p class="book-price">$19.99 <span class="original-price">$75.99</span></p>
+                        <a href="#" class="btn btn-primary add-to-cart" data-id="3" data-title="Principles of Economics" data-price="19.99">Add to Cart</a>
+                    </div>
+                </div>
+                
+                <div class="book-card">
+                    <div class="book-image">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="book-details">
+                        <h3>Calculus: Early Transcendentals</h3>
+                        <p>Mathematics</p>
+                        <p class="book-condition">Very Good</p>
+                        <p class="book-price">$28.99 <span class="original-price">$95.99</span></p>
+                        <a href="#" class="btn btn-primary add-to-cart" data-id="4" data-title="Calculus: Early Transcendentals" data-price="28.99">Add to Cart</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="how-it-works" id="how-it-works">
+        <h2 class="section-title">How BookCycle Works</h2>
+        
+        <div class="process-steps">
+            <div class="process-container">
+                <div class="process-step">
+                    <div class="step-number">1</div>
+                    <div class="step-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3>Find Your Books</h3>
+                    <p>Search for the textbooks you need by title, author, ISBN, or course.</p>
+                </div>
+                
+                <div class="process-step">
+                    <div class="step-number">2</div>
+                    <div class="step-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <h3>Purchase Securely</h3>
+                    <p>Add books to your cart and checkout with our secure payment system.</p>
+                </div>
+                
+                <div class="process-step">
+                    <div class="step-number">3</div>
+                    <div class="step-icon">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <h3>Fast Delivery</h3>
+                    <p>Receive your books within 2-3 business days with free shipping over $50.</p>
+                </div>
+                
+                <div class="process-step">
+                    <div class="step-number">4</div>
+                    <div class="step-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <h3>Sell Your Books</h3>
+                    <p>List your used textbooks for sale and earn money from books you no longer need.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="selling-process">
+            <h3 class="subsection-title">Selling is Easy</h3>
+            <div class="selling-steps">
+                <div class="selling-step">
+                    <i class="fas fa-camera"></i>
+                    <h4>1. List Your Book</h4>
+                    <p>Take photos and describe your book's condition</p>
+                </div>
+                
+                <div class="selling-step">
+                    <i class="fas fa-tag"></i>
+                    <h4>2. Set Your Price</h4>
+                    <p>Price competitively based on condition and market value</p>
+                </div>
+                
+                <div class="selling-step">
+                    <i class="fas fa-box"></i>
+                    <h4>3. Ship for Free</h4>
+                    <p>We provide a prepaid shipping label when your book sells</p>
+                </div>
+                
+                <div class="selling-step">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <h4>4. Get Paid</h4>
+                    <p>Receive payment via direct deposit within 3 days of sale</p>
+                </div>
+            </div>
+            
+            <div class="cta-container">
+              <a href="{{ url_for('sell') }}" class="btn btn-primary">Start Selling Now</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials">
+        <h2 class="section-title">What Students Say</h2>
+        
+        <div class="testimonials-container">
+            <div class="testimonial-card active">
+                <p class="testimonial-text">"BookCycle saved me over $300 this semester! The books were in great condition and arrived quickly. Highly recommend to all students!"</p>
+                <p class="testimonial-author">- Sarah J., Biology Major</p>
+            </div>
+            
+            <div class="testimonial-card">
+                <p class="testimonial-text">"I've been using BookCycle for two years now. Not only have I saved money, but I've also made money selling my old textbooks!"</p>
+                <p class="testimonial-author">- Michael T., Engineering Student</p>
+            </div>
+            
+            <div class="testimonial-card">
+                <p class="testimonial-text">"The process was so easy. I uploaded my books, set my prices, and they sold within a week. The payment was quick and hassle-free."</p>
+                <p class="testimonial-author">- Jessica L., Psychology Major</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Us Section -->
+    <section class="about" id="about">
+        <h2 class="section-title">About BookCycle</h2>
+        
+        <div class="about-container">
+            <div class="about-content">
+                <div class="about-text">
+                    <h3>Our Mission</h3>
+                    <p>BookCycle was founded in 2025 by a group of tech  students who were frustrated with the high cost of textbooks. We believe that education should be accessible to everyone, regardless of their financial situation.</p>
+                    
+                    <p>Our platform connects students who need affordable textbooks with those who have books to sell, creating a sustainable cycle that benefits everyone involved. By reusing textbooks, we're not only saving students money but also reducing paper waste and promoting environmental sustainability.</p>
+                    
+                    <h3>Our Values</h3>
+                    <div class="values-grid">
+                        <div class="value-item">
+                            <i class="fas fa-graduation-cap"></i>
+                            <h4>Education Access</h4>
+                            <p>Making learning materials affordable for all students</p>
+                        </div>
+                        
+                        <div class="value-item">
+                            <i class="fas fa-leaf"></i>
+                            <h4>Sustainability</h4>
+                            <p>Reducing waste by giving textbooks multiple lives</p>
+                        </div>
+                        
+                        <div class="value-item">
+                            <i class="fas fa-hand-holding-usd"></i>
+                            <h4>Student Savings</h4>
+                            <p>Helping students save money on essential resources</p>
+                        </div>
+                        
+                        <div class="value-item">
+                            <i class="fas fa-shield-alt"></i>
+                            <h4>Trust & Safety</h4>
+                            <p>Ensuring secure transactions and quality materials</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="about-stats">
+                    <div class="stat">
+                        <span class="stat-number">50,000+</span>
+                        <span class="stat-label">Books Sold</span>
+                    </div>
+                    
+                    <div class="stat">
+                        <span class="stat-number">$5M+</span>
+                        <span class="stat-label">Student Savings</span>
+                    </div>
+                    
+                    <div class="stat">
+                        <span class="stat-number">10,000+</span>
+                        <span class="stat-label">Active Users</span>
+                    </div>
+                    
+                    <div class="stat">
+                        <span class="stat-number">4.8/5</span>
+                        <span class="stat-label">Customer Rating</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="team-section">
+                <h3>Our Team</h3>
+                <div class="team-grid">
+                    <div class="team-member">
+                        <div class="member-image">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h4>MADUEKWE CHINAZA</h4>
+                        <p>Founder & CEO</p>
+                    </div>
+                    
+                    <div class="team-member">
+                        <div class="member-image">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h4>PAUL JOSHUA</h4>
+                        <p>Head of Operations</p>
+                    </div>
+                    
+                    <div class="team-member">
+                        <div class="member-image">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h4>David Chen</h4>
+                        <p>Technology Director</p>
+                    </div>
+                    
+                    <div class="team-member">
+                        <div class="member-image">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h4>Sarah Williams</h4>
+                        <p>Customer Experience</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-col">
+                <h3>BookCycle</h3>
+                <p>Making education affordable and sustainable through textbook recycling.</p>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-col">
+                <h3>Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#books">Textbooks</a></li>
+                    <li><a href="#categories">Categories</a></li>
+                    <li><a href="#how-it-works">How It Works</a></li>
+                    <li><a href="#about">About Us</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-col">
+                <h3>Contact Us</h3>
+                <p><i class="fas fa-envelope"></i> support@bookcycle.com</p>
+                <p><i class="fas fa-phone"></i> (555) 123-4567</p>
+                <p><i class="fas fa-map-marker-alt"></i> 123 Education St, College Town, USA</p>
+            </div>
+            
+            <div class="footer-col">
+                <h3>Newsletter</h3>
+                <p>Subscribe to get updates on new arrivals and special offers.</p>
+                <form class="newsletter-form">
+                    <input type="email" placeholder="Enter your email" required>
+                    <button type="submit" class="btn btn-primary">Subscribe</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="copyright">
+            <p>&copy; 2025 BookCycle. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='scripts.js') }}"></script>
+</body>
+</html>

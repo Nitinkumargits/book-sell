@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BookCycle Dashboard</title>
+
+  <!-- main stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- small page-scoped CSS to ensure header is fixed and dashboard layout looks good -->
+  <style>
+    /* Only affect dashboard page */
+    body.dashboard-page header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1100; /* above other content */
+      /* don't force a static height here — let content define it */
+      background: var(--darker);
+      /* keep existing header padding from your main css */
+    }
+
+    /* dashboard content container */
+    .dashboard-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 2rem;
+      box-sizing: border-box;
+    }
+
+    /* minor spacing for sections */
+    .dashboard-section {
+      margin-bottom: 2rem;
+      background: #0f0f16;
+      padding: 1.25rem;
+      border-radius: 8px;
+      border: 1px solid #222;
+    }
+
+    .dashboard-list {
+      list-style: none;
+      padding-left: 0;
+      margin-top: 0.75rem;
+    }
+
+    .dashboard-item {
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #16161b;
+      color: #e9ecef;
+    }
+
+    /* make sure the header nav layout stays as expected on this page */
+    .nav-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1rem;
+    }
+
+    /* adjust small devices */
+    @media (max-width: 768px) {
+      .nav-container {
+        padding: 0.75rem 1rem;
+      }
+      .dashboard-container {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body class="dashboard-page">
+
+<header>
+  <div class="nav-container">
+    <div class="logo">
+      <i class="fas fa-book-open"></i>
+      <span>BookCycle</span>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="{{ url_for('index') }}">Home</a></li>
+      <li><a href="{{ url_for('cart') }}">Cart</a></li>
+      <!-- Dashboard link removed on purpose -->
+    </ul>
+
+    <div class="nav-buttons">
+      {% if session.get('user_id') %}
+        <span class="user-welcome">Welcome, {{ session.get('first_name','Student') }}</span>
+        <a href="{{ url_for('logout') }}" class="btn btn-outline">Log Out</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn btn-outline">Log In</a>
+        <a href="{{ url_for('register') }}" class="btn btn-primary">Sign Up</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<!-- Dashboard content -->
+<div class="dashboard-container" id="dashboard-content">
+  <h1>Welcome, {{ session.get('first_name', 'Student') }}</h1>
+
+  <section class="dashboard-section">
+    <h2>Your Books for Sale</h2>
+    {% if books %}
+      <ul class="dashboard-list">
+        {% for book in books %}
+          <li class="dashboard-item">
+            <strong>{{ book.title }}</strong> – ${{ book.price }}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>You haven’t listed any books yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="dashboard-section">
+    <h2>Your Purchases</h2>
+    {% if purchases %}
+      <ul class="dashboard-list">
+        {% for order in purchases %}
+          <li class="dashboard-item">
+            Bought {{ order.book.title }} from {{ order.seller.first_name }}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No purchases yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="dashboard-section">
+    <h2>Your Sales</h2>
+    {% if sales %}
+      <ul class="dashboard-list">
+        {% for order in sales %}
+          <li class="dashboard-item">
+            Sold {{ order.book.title }} to {{ order.buyer.first_name }}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No sales yet.</p>
+    {% endif %}
+  </section>
+</div>
+
+<footer>
+  <div class="footer-container">
+    <p>&copy; 2025 BookCycle. All rights reserved.</p>
+  </div>
+</footer>
+
+
+<!-- scripts: make sure this runs after the DOM is ready -->
+<script>
+  (function () {
+    // adjust padding-top of body so content sits below fixed header
+    function adjustBodyPaddingForHeader() {
+      try {
+        const header = document.querySelector('header');
+        if (!header) return;
+        // measured height (includes padding)
+        const headerHeight = Math.ceil(header.getBoundingClientRect().height);
+        // apply only on dashboard pages
+        if (document.body.classList.contains('dashboard-page')) {
+          document.body.style.paddingTop = headerHeight + 'px';
+        }
+      } catch (e) {
+        // fail silently
+        console.error('header adjust error', e);
+      }
+    }
+
+    // run on load + resize
+    window.addEventListener('load', adjustBodyPaddingForHeader);
+    window.addEventListener('resize', adjustBodyPaddingForHeader);
+
+    // Observe header changes (if login state changes header height)
+    const header = document.querySelector('header');
+    if (header) {
+      const mo = new MutationObserver(adjustBodyPaddingForHeader);
+      mo.observe(header, { attributes: true, childList: true, subtree: true });
+    }
+
+    // also run a short time after load in case fonts/images changed layout
+    setTimeout(adjustBodyPaddingForHeader, 500);
+    setTimeout(adjustBodyPaddingForHeader, 1200);
+  })();
+</script>
+
+<script src="{{ url_for('static', filename='scripts.js') }}"></script>
+</body>
+</html>
+
+
+

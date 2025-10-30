@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sell Your Book - BookCycle</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- header copied from index.html -->
+  <header>
+    <div class="nav-container">
+      <div class="logo">
+        <i class="fas fa-book-open"></i>
+        <span>BookCycle</span>
+      </div>
+
+      <button class="mobile-menu-toggle">
+        <i class="fas fa-bars"></i>
+      </button>
+
+      <ul class="nav-links">
+        <li><a href="{{ url_for('index') }}">Home</a></li>
+        <li><a href="{{ url_for('index') }}#books">Textbooks</a></li>
+        <li><a href="{{ url_for('index') }}#categories">Categories</a></li>
+        <li><a href="{{ url_for('index') }}#how-it-works">How It Works</a></li>
+        <li><a href="{{ url_for('index') }}#about">About Us</a></li>
+      </ul>
+
+      <div class="nav-buttons">
+        {% if session.get('user_id') %}
+          <span class="user-welcome">Welcome, {{ session.first_name }}</span>
+          <a href="{{ url_for('cart') }}" class="cart-icon" id="cart-button">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="cart-count">0</span>
+          </a>
+          <a href="{{ url_for('logout') }}" class="btn btn-outline">Log Out</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-outline">Log In</a>
+          <a href="{{ url_for('register') }}" class="btn btn-primary">Sign Up</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  <!-- end header -->
+
+  <section class="sell-section">
+    <h1 class="section-title">List Your Book for Sale</h1>
+
+    <form class="sell-form" action="{{ url_for('sell') }}" method="POST">
+      <div class="form-group">
+        <label for="title">Book Title</label>
+        <input type="text" id="title" name="title" required>
+      </div>
+
+      <div class="form-group">
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+          <option value="">Select a Category</option>
+          <option>Computer Science</option>
+          <option>Mathematics</option>
+          <option>Science</option>
+          <option>Business</option>
+          <option>Engineering</option>
+          <option>Humanities</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="condition">Condition</label>
+        <select id="condition" name="condition" required>
+          <option>Like New</option>
+          <option>Very Good</option>
+          <option>Good</option>
+          <option>Fair</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="price">Price ($)</label>
+        <input type="number" id="price" name="price" step="0.01" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary">List Book</button>
+    </form>
+
+    <div class="sell-info">
+      <h2>How It Works</h2>
+      <ul>
+        <li><i class="fas fa-file-alt"></i> Describe the book</li>
+        <li><i class="fas fa-tag"></i> Set your price</li>
+        <li><i class="fas fa-box"></i> Ship for free with our label</li>
+        <li><i class="fas fa-money-bill-wave"></i> Get paid fast</li>
+      </ul>
+    </div>
+  </section>
+
+  <script src="{{ url_for('static', filename='scripts.js') }}"></script>
+</body>
+</html>
